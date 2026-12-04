@@ -7,6 +7,9 @@ const API_BASE = `${SITE}/api`;
 const GUEST_KEY = '5tYQHu6ETKPFQ4W-fQGd_78ttL1LyZpD';
 const UA = 'VOZ/MA26';
 const DEFAULT_DESCRIPTION = 'Voz của tui, xài voz theo cách của tui';
+const SHARE_IMAGE_PATH = '/assets/img/voz-icon-512.png';
+const SHARE_IMAGE_WIDTH = 512;
+const SHARE_IMAGE_HEIGHT = 512;
 
 function idFromSegment(segment) {
   const raw = String(segment || '');
@@ -101,7 +104,7 @@ async function preview(pathname) {
 
 function metaTags(meta, origin, pathname) {
   const url = `${origin}${pathname}`;
-  const image = `${origin}/assets/img/og-share-1200x630.svg`;
+  const image = `${origin}${SHARE_IMAGE_PATH}`;
   const entries = [
     ['property', 'og:site_name', 'TuiVoz'],
     ['property', 'og:locale', 'vi_VN'],
@@ -110,8 +113,10 @@ function metaTags(meta, origin, pathname) {
     ['property', 'og:description', meta.description],
     ['property', 'og:url', url],
     ['property', 'og:image', image],
-    ['property', 'og:image:width', '1200'],
-    ['property', 'og:image:height', '630'],
+    ['property', 'og:image:secure_url', image],
+    ['property', 'og:image:type', 'image/png'],
+    ['property', 'og:image:width', String(SHARE_IMAGE_WIDTH)],
+    ['property', 'og:image:height', String(SHARE_IMAGE_HEIGHT)],
     ['property', 'og:image:alt', meta.title],
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', meta.title],

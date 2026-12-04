@@ -1,7 +1,7 @@
 /** Synchronize social metadata after SPA route changes. */
 
 const DEFAULT_DESCRIPTION = 'Voz của tui, xài voz theo cách của tui';
-const SHARE_IMAGE = '/assets/img/og-share-1200x630.svg';
+const SHARE_IMAGE = '/assets/img/voz-icon-512.png';
 
 function upsertMeta(attribute, key, value) {
   const selector = `meta[${attribute}="${key}"]`;
@@ -31,9 +31,9 @@ export function syncSocialMeta(pathname = location.pathname) {
       : document.querySelector('#app .block-header-title, #app .block-header, #app h1'),
   ) || DEFAULT_DESCRIPTION;
   const url = `${location.origin}${pathname}`;
+  const image = `${location.origin}${SHARE_IMAGE}`;
   const type = thread ? 'article' : 'website';
 
-  document.title = title;
   upsertMeta('name', 'description', description);
   upsertMeta('property', 'og:site_name', 'TuiVoz');
   upsertMeta('property', 'og:locale', 'vi_VN');
@@ -41,14 +41,16 @@ export function syncSocialMeta(pathname = location.pathname) {
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', url);
-  upsertMeta('property', 'og:image', `${location.origin}${SHARE_IMAGE}`);
-  upsertMeta('property', 'og:image:width', '1200');
-  upsertMeta('property', 'og:image:height', '630');
+  upsertMeta('property', 'og:image', image);
+  upsertMeta('property', 'og:image:secure_url', image);
+  upsertMeta('property', 'og:image:type', 'image/png');
+  upsertMeta('property', 'og:image:width', '512');
+  upsertMeta('property', 'og:image:height', '512');
   upsertMeta('property', 'og:image:alt', title);
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', title);
   upsertMeta('name', 'twitter:description', description);
-  upsertMeta('name', 'twitter:image', `${location.origin}${SHARE_IMAGE}`);
+  upsertMeta('name', 'twitter:image', image);
 
   let canonical = document.head.querySelector('link[rel="canonical"]');
   if (!canonical) {
