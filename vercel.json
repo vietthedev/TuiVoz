@@ -3,10 +3,16 @@
   "regions": ["sin1"],
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/api/og", "destination": "/api/og?__path=" },
     { "source": "/api", "destination": "/api/handler?__path=" },
     { "source": "/api/(.*)", "destination": "/api/handler?__path=$1" },
     { "source": "/forum", "destination": "/api/handler?__path=forum/" },
     { "source": "/forum/(.*)", "destination": "/api/handler?__path=forum/$1" },
+    {
+      "source": "/((?!api/|assets/|userscript/|robots\\.txt$|sitemap\\.xml$|sw\\.js$).*)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(facebookexternalhit|Facebot|Twitterbot|TelegramBot|WhatsApp|Discordbot|Slackbot|LinkedInBot|Zalo|Pinterest|redditbot|Googlebot|bingbot|YandexBot|Applebot|Embedly|Iframely|vkShare|curl|wget)" }],
+      "destination": "/api/og?__path=$1"
+    },
     { "source": "/((?!api/|assets/|userscript/|robots\\.txt$|sitemap\\.xml$|sw\\.js$).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -19,15 +25,11 @@
     },
     {
       "source": "/assets/((?!fonts/).*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {
       "source": "/assets/fonts/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
       "source": "/robots.txt",

@@ -1,4 +1,4 @@
-/** Local dev server. */
+// Local dev server.
 
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -22,6 +22,9 @@ const MIME = {
 };
 
 const { default: handler } = await import('./api/handler.js');
+const { default: ogHandler } = await import('./api/og.js');
+
+const CRAWLER_UA = /facebookexternalhit|Facebot|Twitterbot|TelegramBot|WhatsApp|Discordbot|Slackbot|LinkedInBot|Zalo|Pinterest|redditbot|Googlebot|bingbot|YandexBot|Applebot|Embedly|Iframely|vkShare|curl|wget/i;
 
 // /assets/ and root files must exist on disk; other paths are SPA routes.
 const ASSET_RE = /^\/(assets|userscript)\//;
@@ -69,7 +72,6 @@ async function serveStatic(req, res, pathname) {
     missing = true;
   }
   if (missing) {
-    // Missing assets must 404 — serving the shell hid them as "unexpected token <".
     if (ASSET_RE.test(pathname) || ROOT_FILES.has(pathname)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('not found');
       return;
@@ -97,9 +99,17 @@ const server = http.createServer(async (req, res) => {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const body = Buffer.concat(chunks);
-      // /forum/* maps to the edge handler's /api/forum route, same as vercel.json.
       if (url.pathname.startsWith('/forum')) req.url = '/api' + req.url;
       const webRes = await handler(toRequest(req, body));
+      await sendWebResponse(res, webRes);
+      return;
+    }
+    const wantsOg = (CRAWLER_UA.test(req.headers['user-agent'] || '') || url.searchParams.has('og'))
+      && !ASSET_RE.test(url.pathname)
+      && !ROOT_FILES.has(url.pathname);
+    if (wantsOg) {
+      url.searchParams.delete('og');
+      const webRes = await ogHandler(toRequest(req, Buffer.alloc(0)));
       await sendWebResponse(res, webRes);
       return;
     }
