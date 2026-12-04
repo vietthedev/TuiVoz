@@ -11,7 +11,7 @@
 
 ## Cấu trúc thư mục
 
-```
+```text
 TuiVoz/
 ├── api/handler.js        # Edge Function: API gateway duy nhất (Xem bảng route bên dưới)
 ├── api/index.js          # Re-export handler cho /api
