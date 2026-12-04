@@ -40,7 +40,7 @@ TuiVoz/
 ### `api/` + dev server
 
 | File | Vai trò |
-|---|---|
+| --- | --- |
 | `api/handler.js` | Route: `/api/oauth/*` (exchange/status/logout/refresh, cookie `voz_session` Base64URL); `/api/xf/*` proxy XenForo (Bearer nếu login, fallback `XF-Api-Key` guest; retry refresh khi 401; hỗ trợ multipart); `/api/pik/upload` → pik.vn; `/api/image-download` (bypass Cloudflare, Range cho GIF); `/api/attachment-download?id=[&name=]` (voz.vn `/attachments/<id>/` trả **403 guest**, phải tải server-side: metadata → `direct_url` → stream; `?name=` → `inline` cho `<img>`/lightbox, ngược lại `attachment`); `/api/xf/imgur/*`; `/api/xf/douyin`; `/api/xf/oembed`; `/api/forum/*` full-page voz.vn proxy (login/`xf_session`/push — §7.7); scrape `/p/:id/reactions` (cache 60s). |
 | `api/index.js` | Re-export handler. |
 | `dev-server.mjs` | `node dev-server.mjs [port]` (`argv[2]`/`PORT`, default 3000) — chuyển `http.IncomingMessage` → web `Request`, gọi `handler()` cho `/api/*` + `/forum/*` (map `/forum/x` → `/api/forum/x`, kèm multi `set-cookie`); static `public/` `no-store`; asset/root-file (`/assets`, `/userscript`, `favicon.ico`, `site.webmanifest`, `robots.txt`) thiếu → **404** không fallback shell; route khác → `index.html`. |
@@ -48,14 +48,14 @@ TuiVoz/
 ### `assets/` gốc
 
 | File | Chức năng |
-|---|---|
+| --- | --- |
 | `api.js` | Client SDK: `xf(path, {method,query,body,json,form})` → `/api/xf/*`; object `api` (endpoint helper) + `auth` (OAuth status/exchange/logout); `ApiError` với `code`/`params`. |
 | `app.js` | Boot: import + `wire*()` toàn bộ (theme, header menus, nav shortcuts, auto-hide, image fallback/download, static avatar, screenshot, quotes, lightbox, filtered reveals), `route()` handler, dynamic import `bannedUsers`. |
 
 ### `core/`
 
 | File | Chức năng |
-|---|---|
+| --- | --- |
 | `dom.js` | Handle DOM gốc + `state` toàn cục (`me`, `loggedIn`, `reactions`, `activeNav`, `breadcrumbs`). |
 | `router.js` | History router: tách `page-N`, dispatch view, redirect `/p/:id` và `/t/:id/unread`, `?post=<id>` → `/t/<slug>.<id>/page-N/#post-<id>` (`postLocation`, §7.1). Views lazy `await import()` trừ forum/thread (§7.6). |
 | `nav.js` | `navigate()` không reload; lưu/khôi phục scroll per history entry; `keepCurrentScroll`/`keepScroll` cho anchor. |
@@ -66,7 +66,7 @@ TuiVoz/
 ### `lib/`
 
 | File | Chức năng |
-|---|---|
+| --- | --- |
 | `attachments.js` | Map `[ATTACH]id[/ATTACH]` → URL; `attachmentViewUrl` (CDN dùng thẳng, còn lại qua proxy), `attachmentViewUrlForId`. |
 | `uploadAttachments.js` | Upload đính kèm native voz: `new-key` → `/attachments` → `attachment_key` → `DELETE`; `AttachmentUploads` trên `editor._uploads`; fallback `[IMG]` pik.vn. |
 | `avatar.js` / `avatarStatic.js` | URL avatar `data.voz.vn/avatars` bucket `id/1000` + fallback ký tự; đóng băng GIF/APNG frame đầu. |
@@ -95,7 +95,7 @@ TuiVoz/
 ### `filters/` — engine Bộ lọc (chi tiết §7.4)
 
 | File | Chức năng |
-|---|---|
+| --- | --- |
 | `match.js` | `FIELD_DEFS`/`OPERATORS`/`ACTIONS`/`SCOPES`/`JOINS`; `compilePattern`, `fieldValue`, `filterMatches` (joiner VÀ/HOẶC trái→phải, **không short-circuit**), `matchingFilter` (đầu tiên khớp thắng), `URL_MODES` (`plain`="Đường dẫn"/`wildcard`/`regex`), `normalizeUrlRule`, `customUrlMatches`. Mọi lỗi → `false` (fail-safe). |
 | `filters.js` | Store `localStorage['voz-filters:v1']`: CRUD, `moveFilter`, `setFilterEnabled`, `restoreFilters`, `filtersForScope`; bắn `voz:filters-change`. |
 | `apply.js` | `threadEntriesHtml`/`postEntriesHtml` bọc render: `delete` bỏ hẳn; `highlight` viền 4 cạnh; `hide` → `.filtered-block` + nút `.filtered-reveal` (id `post-N` giữ trên wrapper `<div>`); `revealFilteredBlock`/`wireFilteredReveals`. |
@@ -104,7 +104,7 @@ TuiVoz/
 ### `ui/`
 
 | File | Chức năng |
-|---|---|
+| --- | --- |
 | `editor.js` / `editorTools.js` / `stickerPicker.js` / `mentionMenu.js` | Visual editor BBCode (draft, drag-paste → pik.vn); toolbar; picker sticker `[IMG size="80x80"]`; gợi ý `@user` (`/users/find-name`). |
 | `post.js` | Template `.message`; `postHtml`/`messageHtml` nhận `{id, extraClass, extraStyle}`; `attachmentsBlockHtml` (thumb → lightbox, file → `/api/attachment-download?id=`). |
 | `lightbox.js` | Overlay xem ảnh: capture-click trên `.message-userContent`, gallery DOM order, nút zoom `−`/`+` (×1.5, max ×6), wheel/double-click/drag-pan; **chỉ đóng bằng ✕/Esc**. |
@@ -115,7 +115,7 @@ TuiVoz/
 ### `views/`
 
 | File | Route |
-|---|---|
+| --- | --- |
 | `forum.js` | `viewHome` (node tree), `viewForum`, `viewSearchForum`, `viewNewThreads` (`/new`). |
 | `thread.js` | `/t/<slug>.<id>/` — danh sách post, anchor, watch, quick reply + editor; signals `open`/`read` qua `voz:leave-thread`. |
 | `compose.js` | `/f/:id/post-thread` — tạo chủ đề. |
@@ -127,6 +127,7 @@ TuiVoz/
 | `settings.js` | `/cai-dat-tuivoz` — tab: Giao diện, Hệ thống, Phím tắt, **Bộ lọc**, Sticker, Sao lưu (export/import JSON kèm `filters`). |
 
 ### `css/` (tên = vai trò)
+
 `base` (biến theme sáng/tối) · `font-default` + `fonts` (webfont) · `layout` `forum` `post` `account` `home` · `editor` `forms` `media` `reaction` `headerMenus` `settings` `filters` `stickers` `avatar` `misc` `responsive` (breakpoints mobile) · `app` = gộp.
 
 ## Định tuyến & Cache (`vercel.json` + `handler.js`)
@@ -145,25 +146,33 @@ TuiVoz/
 ## Nhật ký sửa lỗi (tóm tắt + gotchas)
 
 ### §7.1 Permalink post thiếu trang → nhảy sai bài
+
 Link `?post=<id>`/`post-<id>` không mang số trang → thread mở trang 1, anchor thiếu, scroll reset về đầu.
+
 - `paths.js`: `postPage`/`postPath` → `/t/<slug>.<id>/page-N/#post-<id>` (dùng `position` + `perPage`).
 - `threadRow.js` `postRow`/`memberPostRow`/`memberActivityRow` + views (search/lists/user) truyền `perPage`.
 - `router.js` `postLocation(postId)` chuẩn hoá mọi `?post=` cũ trước render; `/p/:id` dùng chung; `/goto/post?id=N` cũng route local → `/p/N/` (§7.9).
 - `views/thread.js`: có `focusPost` thì luôn `keepCurrentScroll()` trước khi jump.
 
 ### §7.2 Attachments không hiển thị
+
 `message_parsed` chỉ render `[ATTACH]` inline; ảnh `voz.vn/attachments/<id>/` bị Cloudflare 403 guest.
+
 - `api/handler.js` `/api/attachment-download` (xem §3.1); `lib/attachments.js` `attachmentViewUrl*`; `bbcode.js` `rewriteAttachmentImages`.
 - `ui/post.js` `attachmentsBlockHtml`; `ui/lightbox.js` mới (zoom/pan, đóng bằng ✕/Esc); style trong `css/post.css`.
 
 ### §7.3 Nút "Chụp bài viết" → popup hành động
+
 `lib/postScreenshot.js`: `renderPostPng` → `.post-share-popup` (pattern `postNumberPopup`): Sao chép / Chia sẻ / Tải xuống.
+
 - **Gotcha**: Chrome taint canvas nếu SVG load qua `blob:` → dùng `data:image/svg+xml`. Firefox (mọi nền tảng) không hỗ trợ `navigator.share({files})` → fallback permalink.
 - Timeout 60s + settle 15s/img để không treo khi ảnh hỏng.
 - Setting `postScreenshot` default **BẬT** (chỉ `=== false` mới tắt); toggle tại `/cai-dat-tuivoz#system`.
 
 ### §7.4 Tab "Bộ lọc" (`/cai-dat-tuivoz#filters`)
+
 Engine client-side RES-style ở `filters/`; storage `voz-filters:v1`; filter đầu tiên khớp thắng (ưu tiên = vị trí, ↑/↓ mobile, drag desktop).
+
 - **Joiner**: `join:'custom'` — mỗi điều kiện (trừ đầu) có select VÀ/HOẶC, đánh giá trái→phải **không short-circuit** (`A VÀ B HOẶC C` = `(A∧B)∨C`). Legacy `all`/`any` vẫn hiểu.
 - **Scopes** radio: `posts` (mặc định, cũng áp cho DM/search/bookmark) → `threads` → `custom` (Tự chọn). Field giới hạn theo scope: `threadOnly`/`postOnly`.
 - **Custom URLs**: `filter.customUrls` = mảng rule `{v, m}`; `m ∈ URL_MODES` — `plain` ("Đường dẫn", substring CI của `location.pathname`, `*`/`?` là ký tự thường), `wildcard` (glob neo cả path), `regex` (`/re/flags` hoặc trần, default `i`). `urlRuleError` chặn regex lỗi. `normalizeUrlPattern` cắt scheme/host/query — **chỉ lưu pathname**; suy mode cho string cũ **sau** khi chuẩn hoá (dấu `?` trong query không tính wildcard).
@@ -173,6 +182,7 @@ Engine client-side RES-style ở `filters/`; storage `voz-filters:v1`; filter đ
 - Mọi `.map(row).join()` ở views đổi sang `threadEntriesHtml`/`postEntriesHtml`; backup export/import kèm `filters` (`lib/settings.js`).
 
 ### §7.5 Beacon `/xfmg.php` (hỗ trợ tăng điểm voz)
+
 - `lib/supportBeacon.js` `supportPing()`: gate `getVozSupport()` + `state.loggedIn`, throttle 60s, `new Image()` → **`/forum/xfmg.php?s=<m|d>:u:p1b0r1e0&n=<rand>`** (qua proxy — cookie `xf_*` sống trên origin TuiVoz nên hit thẳng `voz.vn` sẽ là **guest không tính điểm**, và fail hẳn trên mạng chặn DNS voz); gọi trong `finally` của `route()` (1 ping/navigation). Proxy forward cookie session → voz tính đúng tài khoản.
 - **Detector thứ 3 — `window._xfr`/`xf_ls`**: voz nhúng `window._xfr="<token mỗi trang>"`; watchdog googletag (`slotRenderEnded` + iframe visible check) ghi token vào cookie `xf_ls` (rolling last-10, `xf_ls=a_b_c`) **chỉ khi ads render thật** — thiếu `xf_ls` = profile adblock. `sendSamTelemetry()` scrape `_xfr` từ HTML `/forum/` rồi tự set cookie `xf_ls` trên origin TuiVoz (proxy forward `xf_*` như cookie thật → voz thấy trail "ads đã render"). Cùng cơ chế đã thêm vào userscript `voz-script-bypassads/1.txt` v1.4 (write `xf_ls` trên DOMContentLoaded) và `TuiVozAutoLvUp` ping script.
 - **Xác nhận lại trên voz.vn thật (28/11/2026)**: pixel `/xfmg.php` chỉ emit ở **10% pageview** (`sample: 0.1`, `Math.random()`), segment `s=<m|d>:<u|g>:p<0|1>b<0|1>r<0|1|2|3>e<0|1>` — `p`=powerAPITag load, `b`=decoy `.adsbygoogle` bị ẩn, `r`=script `pubpower` fetch được (`2`=tag thiếu, `3`=thoát sớm), `e`=gửi qua `sendBeacon` khi rời trang. Track-view thật = `POST index.php?sam-item/<id>/track-view` body **JSON** `{position_id, _xfResponseType:"json", _xfWithData:1, _xfRequestUri, _xfToken}` với `Accept: application/json`, `Referer=<page>`; response set cookie `xf_sam_ad_views` (dedupe giờ xem per item).
@@ -182,6 +192,7 @@ Engine client-side RES-style ở `filters/`; storage `voz-filters:v1`; filter đ
 - **Mọi traffic voz đều qua proxy** (đã quét toàn bộ client): fetch `/p/:id/reactions` (`reactions.js`), ảnh `[attach]` trong spoiler (`spoilers.js`), beacon xfmg — tất cả → `/forum/…`. Link `voz.vn` không có route SPA (`/report`, `/ignore`, `/account`…) được `rewriteVozLinks` → `/forum/…` (nav thường, app.js bỏ qua `/forum/` trong SPA click handler). Các link UI tĩnh ("Tạo chủ đề", "Tìm nâng cao", "Xem trên voz.vn") cũng → `/forum/…`. Còn lại `data.voz.vn` (avatar/CDN ảnh attachment) load trực tiếp — domain CDN riêng, thường không bị chặn DNS cùng `voz.vn`.
 
 ### §7.6 Hiệu năng tải trang (code split + cache)
+
 - `core/router.js`: chỉ `forum.js`/`thread.js` eager; còn lại lazy `await import()` (compose/search/dm/lists/user/login/settings).
 - `app.js`: `appConfig()` ∥ `loadSession()` chạy `Promise.all`; đăng ký `sw.js` ngay (guard `serviceWorker in navigator`, **không** bọc `load` — module eval chậm bỏ lỡ event).
 - `index.html`: `editor.css`/`account.css` chuyển sang async `media="print" onload` (+ `<noscript>`).
@@ -189,7 +200,9 @@ Engine client-side RES-style ở `filters/`; storage `voz-filters:v1`; filter đ
 - `/api/image-download`: `IMAGE_CACHE` Map 6h/500 mục/≤512KB (`X-Image-Cache: hit`); probe `limit=` không cache.
 
 ### §7.7 Thông báo đẩy XenForo (web push)
+
 voz.vn có XenForo push sẵn (`service_worker.js`, `enablePush:true`, `pushAppServerKey`). Hai rào cản cũ: `_xfToken` + `xf_session` chỉ sống trong phiên HTML của voz.vn (TuiVoz dùng OAuth Bearer, không có cookie session).
+
 - **`/forum/*` proxy** (`handleForumProxy` trong `api/handler.js`, port từ `vercel-proxy`): full-page proxy `voz.vn` cùng origin → rebind `Set-Cookie` (`xf_session`/`xf_user`/`xf_csrf`) về domain TuiVoz, rewrite `https://voz.vn`→`/forum`, inject `<base href="/forum/">`, strip CF headers + `accept-encoding`. Đây là chỗ **login forum lần đầu** (`/forum/login/`) để có `xf_session`.
 - **Subscribe flow** (`lib/push.js`): `fetchPushConfig()` scrape `XF.config.csrf`+`userId`+`pushAppServerKey` từ `/forum/index.php` → `pushManager.subscribe({applicationServerKey: <voz VAPID>})` → POST `application/x-www-form-urlencoded` tới `/forum/index.php?misc/update-push-subscription` với `{endpoint,key(p256dh),token(auth),encoding,unsubscribed:0,_xfToken}`. `key`/`token` gửi **base64 thường** (`btoa`, có `=` padding — giống `XF.Push.updateUserSubscription` trong `core.js`; KHÔNG dùng base64url, PHP `base64_decode` sẽ corrupt key có `-`/`_`); `encoding` = `PushManager.supportedContentEncodings[0]` (fallback `aesgcm`). Endpoint của browser thuộc domain TuiVoz → push vẫn về SW của TuiVoz. Toggle-off POST `unsubscribed:1` + `sub.unsubscribe()`.
 - **SW** (`sw.js`): thêm `push` (parse `{title,body,dir,icon,badge,total_unread}` → `showNotification` + `setAppBadge`) và `notificationclick` (`data.url` rewrite `voz.vn`→same-origin rồi `navigate`/`openWindow`).
@@ -199,6 +212,7 @@ voz.vn có XenForo push sẵn (`service_worker.js`, `enablePush:true`, `pushAppS
 - **Gotcha**: subscribe endpoint là POST form (XenForo `XF.ajax`), **không** phải REST JSON. Chỉ test được trên deploy (Vercel `sin1` bypass Cloudflare **khi** UA giống browser — curl UA vẫn bị challenge); local VN IP bị chặn HTML mọi path.
 
 ### §7.8 Login OAuth một-chạm qua proxy (không userscript)
+
 - **Session persistence (sliding, không cần login lại)**: `voz_session` cookie được re-issue trên MỌI response `/api/xf/*` và `/api/oauth/status` (Max-Age 30d reset mỗi request — giống session lăn của XenForo). `refresh_token` vẫn tự renew khi access hết hạn. Phía forum, `session.js` chạy `startForumKeepAlive()` sau `loadSession()`: ping `GET /forum/login/keep-alive` (XHR) mỗi 60s + khi tab visible lại — giữ `xf_session`/`xf_user` sống giống voz.vn tự làm (voz cũng ping ~60s). Chỉ mất login khi revoke token, xoá cookie, hoặc >30 ngày không mở app.
 `redirect_uri` của client vẫn cố định `vozma26://oauth` (custom scheme app — trang web không bắt được, nên trước đây phải copy code tay). Proxy `/forum` giờ tự capture:
 - **Flow**: `/login` bấm "Đăng nhập với voz.vn" → `makePkce()` + lưu `{verifier,state}` vào `sessionStorage.voz_pkce` → `location.href = /forum/oauth2/authorize?…redirect_uri=vozma26://oauth…` (qua proxy, kế thừa `xf_session`; chưa login voz thì form login của voz hiện trong luồng) → user bấm **Authorize** → voz `302 Location: vozma26://oauth?code=…&state=…` → `handleForumProxy` detect `u.protocol === 'vozma26:'` → rewrite `Location` thành `proxyOrigin + '/oauth-callback' + u.search` → SPA route `/oauth-callback` → `viewOauthCallback` đọc `code`+`state`, check state khớp PKCE → `/api/oauth/exchange` → `navigate('/')`.
@@ -233,6 +247,7 @@ voz.vn có XenForo push sẵn (`service_worker.js`, `enablePush:true`, `pushAppS
 ## 2025 — Multi-account login + JSON redirect fix
 
 ### Multi-account (cookie format mới)
+
 - Cookie `voz_session` giờ là `{ active: "<userId>", accounts: { "<userId>": tokens+identity } }` thay vì tokens phẳng. Legacy cookie auto-migrate: key `_legacy` → re-key sang user_id thật khi `/oauth/status` fetchMe thành công.
 - Mỗi account slot cache thêm `username` + `avatar_urls` (chỉ size s/m — giữ cookie < 3800 bytes, tránh browser drop cookie > 4KB). `MAX_ACCOUNTS = 8`.
 - Endpoints: `/api/oauth/switch` POST `{user_id}` → set active, refresh nếu sắp hết hạn, trả me. `/api/oauth/logout` POST `{user_id}` → xoá 1 account + revoke token riêng, promote account đầu còn lại; không body → logout hết (revoke từng account). `/exchange` upsert vào map + set active (login lại cùng account = update tokens). `/status` trả thêm `accounts: [{user_id, username, avatar_urls}]`.
@@ -243,6 +258,7 @@ voz.vn có XenForo push sẵn (`service_worker.js`, `enablePush:true`, `pushAppS
 - **Push notification**: vẫn gắn account lúc subscribe — switch account không đổi push sub.
 
 ### JSON redirect escape fix (lỗi /logout trên host gốc)
+
 - **Root cause**: XF route-filter rewrite URL thân thiện — `/logout` hiển thị là `/dang-xuat` nhưng redirect nội bộ (303/JSON) dùng route gốc `logout`. POST logout qua overlay trả JSON `{"redirect":"\/"}` hoặc `{"redirect":"\/logout"}` — root-relative path trong JSON không được rewrite → browser thoát khỏi proxy `/forum/`, rơi vào SPA host (ví dụ tuivoz.vercel.app/logout) → route không tồn tại.
 - Fix: trong `handleForumProxy`, với `application/json` rewrite key `redirect`/`redirectUrl` root-relative → prefix `/forum`. PHP `json_encode` escape slash (`\/logout`) nên cần 2 pass: escaped `\\/` trước rồi plain `/` (test bằng temp node script, pass 9 case).
 - Absolute `https://voz.vn/...` trong JSON đã được cover sẵn bởi `replaceAll(SITE, …)`.
@@ -274,29 +290,45 @@ Login trên `/forum/` submit tới `/login/login` (thiếu `/forum`) → 405 red
 Block hướng dẫn first-login ("Nhấn Đăng nhập với voz.vn → điều hướng tới proxy → đăng nhập → bấm thêm lần nữa") giờ chỉ hiện khi **chưa** có account nào (`addingAccount` false); khi thêm tài khoản chỉ hiện block hướng dẫn multi-account. Viết lại text gọn hơn (3 bước). Bump sw.js v28→v29.
 
 ### §7.9 Link `/goto/post?id=N` qua proxy bị voz chặn
+
 Triệu chứng: link `voz.vn/goto/post?id=X` trong post/alert/push được `rewriteVozLinks` đẩy qua `/forum/goto/post?id=X` (không có route SPA local) → request HTML hop redirect qua proxy bị voz/Cloudflare chặn; cùng link dạng `/p/X/` thì ok vì đi SPA REST API.
+
 - `postLinks.js`: helper `gotoPostPath` — `/goto/post?id=N` (có/không trailing slash) → `/p/N/`; `localPathFor` check ngay sau `VOZ_ONLY_SUFFIXES`, trước `LOCAL_PREFIXES` (goto không nằm trong prefix list).
 - `router.js`: route trực tiếp `head === 'goto' && segments[1] === 'post' && id số` → `navigate('/p/N/', {replace:true})` (phòng khi link dán thẳng vào app).
 - `sw.js` `notificationclick`: push payload có `url=voz.vn/goto/post?id=N` → mở `/p/N/` thay vì trang voz; bump CACHE v35→v36. `lists.js` + `headerMenus.js` fallback `alert_url` cũng rewrite `/goto/post?id=N` → `/p/N/`.
 - Gotcha: `/goto/post` hop redirect là HTML, proxy `/forum` chỉ sống sót với REST; mọi permalink dạng redirect của voz phải fold vào route SPA tương ứng ngay ở tầng link.
 
 ### §7.10 Lệch số trang giữa thanh phân trang dưới và infinite-scroll sentinel
+
 Triệu chứng: ở trang 1 (chế độ `manual`), thanh phân trang highlight `1` nhưng dòng `.infinite-sentinel` ngay dưới lại hiển thị `Trang 2 / N`, và khi cuộn vô hạn nối trang mới thanh phân trang dưới vẫn kẹt ở `1`.
+
 - `infiniteScroll.js`: `label()` idle dùng `state.page` thay vì `state.page + 1`; `loadNext()` cập nhật `state.lastPage` và truyền `{ lastPage, armed }` qua `onPageAppended`.
 - `pagination.js`: thêm `updatePager()` + `scrollArmed` option để giữ trạng thái nút cuộn; guard `dataset.wired` trong `wirePageJump` tránh gán trùng listener lên thanh phân trang trên.
 - `views/thread.js`, `views/forum.js`: truyền `onPageAppended` gọi `updatePager(#pager-slot)` và cập nhật `document.title`. Bump `sw.js` `tv-static-v38`→`v39`.
 
 ### §7.11 Spoiler API placeholder bản địa hoá theo ngôn ngữ → restoreSpoilers miss
+
 Triệu chứng: post chỉ hiện `Nội dung spoiler đã bị ẩn.` không click mở được — `[SPOILER]…[/SPOILER]` bị giấu hẳn.
+
 - Nguyên nhân: upstream XenForo API trả `<div>Nội dung spoiler đã bị ẩn.</div>` (tiếng Việt) cho guest key, trong khi `spoilers.js` `restoreSpoilers` chỉ match chuỗi Anh `'Spoiler content hidden.'` → `placeholders.length !== spoilers.length` → bỏ qua restore. Ngôn ngữ placeholder phụ thuộc upstream (không ổn định) nên hiện tượng "localhost chạy / Vercel hỏng" (hoặc ngược lại) chỉ là lúc upstream trả en vs vi, không phải khác biệt local/Vercel.
 - Fix: match placeholder **không phụ thuộc ngôn ngữ** — leaf `<div>` text ngắn (<200 ký tự) chứa `spoiler` case-insensitive; guard thật vẫn là count-equality với số `[spoiler]` trong raw bbcode (post viết tay có chữ "spoiler" một mình không lệch count vì số div ≠ số tag spoiler).
 - Verify: post 44499707 thread 1302974 (`[SPOILER]NYKD-54[/SPOILER]`) giờ render `<details class="post-spoiler"><summary>Spoiler</summary>NYKD-54</details>` đúng như voz.vn.
 - Bump `sw.js` `tv-static-v39`→`v40` (bắt buộc vì `lib/` nằm trong CACHEABLE).
 
 ### §7.12 Ảnh remote 403 trên Vercel nhưng OK trên localhost (hotlink theo Referer)
+
 Triệu chứng: post nhúng `[IMG]https://cdnphoto.dantri.com.vn/...` hiển thị bình thường trên `localhost:3111` nhưng trắng trên `tuivoz.vercel.app` (post 44519781 / 44519824 thread 1303691).
+
 - Nguyên nhân: CDN dantri chặn hotlink theo **Referer** — `curl` cùng URL: referer `https://tuivoz.vercel.app/` → **403** (content-length 0, Cloudflare), referer `http://localhost:3111/` → 200, không referer → 200. dantri whitelist đúng chữ `localhost`; `127.0.0.1`, IP LAN và domain khác đều 403 → bug chỉ lộ trên domain thật, không phải khác biệt local/Vercel về code. voz.vn không dính vì XenForo tự proxy ảnh qua `/proxy.php?image=…&hash=…`.
 - Fix: `sanitizeHtml` (`lib/bbcode.js`) gắn `referrerpolicy="no-referrer"` cho **mọi** `<img>` (kể cả unfurl) → browser không gửi Referer → CDN trả 200, vẫn load trực tiếp (không tốn băng thông proxy; `proxyImages` giữ default TẮT).
 - Cùng thuộc tính cho `ui/lightbox.js` `.lb-image` (element mới tạo nên không thừa hưởng attribute ảnh gốc), thumbnail đính kèm `ui/post.js` `attachmentsBlockHtml`, và preview ảnh trong editor `lib/editorCodec.js`.
 - Verify: mở `http://127.0.0.1:3111/...` (referer bị chặn y như Vercel) → ảnh 1920×1280 load, request không còn header `Referer`, lightbox mở đúng ảnh full. `/api/image-download` vốn không gửi Referer nên nhánh proxy đã đúng sẵn.
 - Bump `sw.js` `tv-static-v42`→`v43` (bắt buộc vì `lib/`, `ui/` nằm trong CACHEABLE).
+
+### §7.13 Open Graph preview cho link chia sẻ
+
+Crawler chỉ đọc HTML, trong khi SPA render nội dung bằng JavaScript nên link chia sẻ thiếu tiêu đề/mô tả đúng trang.
+
+- `api/og.js`: lấy metadata thread/forum/search-forum/user từ voz.vn API; inject Open Graph, Twitter Card, canonical URL vào SPA shell; cache ngắn và fallback shell khi lookup lỗi.
+- `vercel.json`: định tuyến User-Agent crawler tới handler OG trước SPA fallback; `dev-server.mjs` hỗ trợ crawler và `?og=1` để kiểm tra local.
+- `public/assets/img/og-share-1200x630.svg`: ảnh share card chung. Server-side only, không cần bump `sw.js`.
