@@ -1,6 +1,6 @@
 /** Service worker — cache-first for versioned statics only; never caches /api/*. */
 
-const CACHE = 'tv-static-v43';
+const CACHE = 'tv-static-v44';
 const CACHEABLE = /\/assets\/(css|icons|lib|ui|views|fonts)\//;
 
 self.addEventListener('install', (e) => {
@@ -40,9 +40,9 @@ self.addEventListener('push', (e) => {
   if (!(self.Notification && self.Notification.permission === 'granted')) return;
   let data;
   try {
-  data = e.data.json();
+    data = e.data.json();
   } catch {
-  return;
+    return;
   }
   if (!data || !data.title || !data.body) return;
 
@@ -51,9 +51,9 @@ self.addEventListener('push', (e) => {
   if (data.icon) options.icon = data.icon;
 
   if ('setAppBadge' in self.navigator && 'clearAppBadge' in self.navigator) {
-  const count = parseInt(String(data.total_unread).replace(/[,. ]/g, ''), 10);
-  if (count) self.navigator.setAppBadge(count);
-  else self.navigator.clearAppBadge();
+    const count = parseInt(String(data.total_unread).replace(/[,. ]/g, ''), 10);
+    if (count) self.navigator.setAppBadge(count);
+    else self.navigator.clearAppBadge();
   }
 
   e.waitUntil(self.registration.showNotification(data.title, options));
@@ -68,25 +68,24 @@ self.addEventListener('notificationclick', (e) => {
   // Open the matching TuiVoz route, not voz.vn itself.
   let url = raw;
   try {
-  const u = new URL(raw, location.origin);
-  // voz /goto/post?id=N proxy hop gets blocked; fold into the local /p/N/.
-  const gotoId = u.pathname === '/goto/post' && (new URLSearchParams(u.search).get('id') || '');
-  if (/^\d+$/.test(gotoId)) url = `${location.origin}/p/${gotoId}/`;
-  else if (u.host === 'voz.vn') url = location.origin + u.pathname + u.search + u.hash;
+    const u = new URL(raw, location.origin);
+    const gotoId = u.pathname === '/goto/post' && (new URLSearchParams(u.search).get('id') || '');
+    if (/^\d+$/.test(gotoId)) url = `${location.origin}/p/${gotoId}/`;
+    else if (u.host === 'voz.vn') url = location.origin + u.pathname + u.search + u.hash;
   } catch {
-  /* keep raw */
+    /* keep raw */
   }
 
   e.waitUntil(
-  clients
-    .matchAll({ type: 'window', includeUncontrolled: true })
-    .then((wins) => {
-      for (const win of wins) {
-        if (win.url === url && 'navigate' in win) {
-          return win.navigate(url).then((c) => (c ? c.focus() : clients.openWindow(url)));
+    clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((wins) => {
+        for (const win of wins) {
+          if (win.url === url && 'navigate' in win) {
+            return win.navigate(url).then((c) => (c ? c.focus() : clients.openWindow(url)));
+          }
         }
-      }
-      return clients.openWindow(url);
-    })
+        return clients.openWindow(url);
+      })
   );
 });
